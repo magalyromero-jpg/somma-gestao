@@ -1,9 +1,10 @@
 # Previsão de Boletos
+- [x] Registrar nova vigência Línea e valores fixos; antiga intacta, dezembro/2026 R$ 35.000,00 e janeiro/2027 R$ 38.000,00; Orçado R$ 6.855.976,20 e Reforecast 2026 R$ 7.487.576,32 preservados. PDF fica para anexação manual.
 - [x] Corrigir eventos de início/aditivo e rótulos específicos; 19 testes passaram, tela/calendário e três páginas do PDF conferidos, Orçado/Reforecast preservados e pendência real listada.
 - [x] Criar e testar localmente consulta somente leitura para os semestres de 2027 (9 testes SQL).
 - [x] Acrescentar seletor, tabela mensal e lista de alterações sem mudar Valores a Receber (4 testes de agregação).
 - [x] Exportar PDF timbrado em paisagem e conferir tela, visualização somente leitura e Orçado 2026 de R$ 6.855.976,20; totais definidos líquidos batem ao centavo com Valores a Receber.
-- [ ] Registrar aditivo Línea a R$ 38.000,00: documento conferido, mas esta solicitação proíbe alterar dados; renovação permanece sem registro.
+- [x] Registrar aditivo Línea a R$ 38.000,00 após autorização: renovação Realizada, fim 30/11/2029 e degrau 01/12/2027 de R$ 40.000,00 confirmados.
 
 # Evolução do Aluguel
 - [ ] Acrescentar funções de leitura e conferir valores e fechamento da composição.

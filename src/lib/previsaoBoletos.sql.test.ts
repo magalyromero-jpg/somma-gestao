@@ -51,7 +51,7 @@ beforeAll(async () => {
     await db.query("insert into loc_unidades values($1,$2,$3)", [id, nome, tipo]);
     await db.query("insert into loc_contrato_unidades values($1,$1)", [id]);
     await db.query("insert into loc_locatarios values($1,$2)", [id, nome]);
-    await db.query("insert into loc_vigencias values($1,$1,'2026-01-01',$2,1,$3)", [id, n === 104 ? "2026-11-17" : "2028-12-31", valor]);
+    await db.query("insert into loc_vigencias values($1,$1,$2,$3,1,$4)", [id, n === 101 ? "2026-12-01" : "2026-01-01", n === 104 ? "2026-11-17" : n === 101 ? "2029-11-30" : "2028-12-31", valor]);
   }
   await db.exec(`
     insert into agenda_fixture values
@@ -61,15 +61,25 @@ beforeAll(async () => {
       ('${cid(104)}','renovacao',null,'2026-11-17','em_andamento'),
       ('${cid(110)}','reajuste','IPCA','2027-03-01','pendente');
     insert into loc_vigencia_degraus values ('${cid(106)}','2027-03-01',23000,23000.45);
+    insert into loc_vigencias values ('${cid(201)}','${cid(101)}','2023-12-01','2026-11-30',0,35000);
+    insert into loc_vigencia_degraus values ('${cid(101)}','2027-12-01',40000,40000);
   `);
   await db.exec(readMigration());
-}, 30000);
+}, 90000);
 afterAll(async () => db.close());
 type Row = { contrato_id: string; mes_vencimento: Date; mes_referencia: Date; valor: string | null; situacao: string; valor_referencia: string | null };
 async function semestre(inicio = "2027-01-01", fim = "2027-06-30") {
   return (await db.query<Row>("select * from loc_previsao_boletos($1,$2,$3)", [eid, inicio, fim])).rows;
 }
 describe("Previsão de Boletos — regras da consulta", () => {
+  it("aditivo Línea preserva R$ 35.000,00 em dezembro/2026 e cobra R$ 38.000,00 em janeiro/2027", async () => {
+    const rows = (await semestre("2026-12-01", "2027-01-31")).filter((r) => r.contrato_id === cid(101));
+    expect(rows.map((r) => Number(r.valor))).toEqual([35000,38000]);
+  });
+  it("segundo ano Línea começa no boleto de janeiro/2028 com R$ 40.000,00", async () => {
+    const rows = (await semestre("2027-12-01", "2028-01-31")).filter((r) => r.contrato_id === cid(101));
+    expect(rows.map((r) => Number(r.valor))).toEqual([38000,40000]);
+  });
   it("Línea renovada permanece em R$ 38.000,00 nos seis meses", async () => {
     const rows = (await semestre()).filter((r) => r.contrato_id === cid(101));
     expect(rows).toHaveLength(6);
