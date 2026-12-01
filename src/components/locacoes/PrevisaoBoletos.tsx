@@ -27,6 +27,9 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
   const periodo = periodoBoletos(semestre);
   const { data = [], error, isLoading } = useQuery({
     queryKey: ["loc-previsao-boletos", edificioId, periodo.inicio, periodo.fim],
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
     queryFn: async () => {
       const r = await supabase.rpc("loc_previsao_boletos", { p_edificio: edificioId, p_inicio: periodo.inicio, p_fim: periodo.fim });
       if (r.error) throw r.error;
