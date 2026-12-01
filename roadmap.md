@@ -1,8 +1,9 @@
 # Previsão de Boletos
+- [x] Corrigir eventos de início/aditivo e rótulos específicos; 19 testes passaram, tela/calendário e três páginas do PDF conferidos, Orçado/Reforecast preservados e pendência real listada.
 - [x] Criar e testar localmente consulta somente leitura para os semestres de 2027 (9 testes SQL).
 - [x] Acrescentar seletor, tabela mensal e lista de alterações sem mudar Valores a Receber (4 testes de agregação).
 - [x] Exportar PDF timbrado em paisagem e conferir tela, visualização somente leitura e Orçado 2026 de R$ 6.855.976,20; totais definidos líquidos batem ao centavo com Valores a Receber.
-- [ ] Conferir Línea a R$ 38.000,00: aditivo não consta no cadastro; aguarda documento da usuária. Mantida A Definir sem alterar contratos.
+- [ ] Registrar aditivo Línea a R$ 38.000,00: documento conferido, mas esta solicitação proíbe alterar dados; renovação permanece sem registro.
 
 # Evolução do Aluguel
 - [ ] Acrescentar funções de leitura e conferir valores e fechamento da composição.

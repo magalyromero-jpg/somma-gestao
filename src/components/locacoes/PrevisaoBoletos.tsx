@@ -11,14 +11,15 @@ import sommaLogo from "@/assets/somma-logo-dark.png";
 
 const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const mesNome = (mes: string) => `${mesesNomes[Number(mes.slice(5, 7)) - 1]}/${mes.slice(0, 4)}`;
-const subtitulo = "Valor do contrato em vigor, por mês de vencimento (dia 05). A Definir = reajuste por índice ou fim de contrato ainda sem aditivo registrado.";
+const subtitulo = "Valor do contrato em vigor, por mês de vencimento (dia 05). Em destaque: meses com ajuste de índice ou vencimento de contrato ainda sem valor definido.";
 
 function Celula({ dado, impressao }: { dado: BoletoPrevisto | undefined; impressao: boolean }) {
   if (!dado) return <>—</>;
   if (dado.situacao !== "a_definir") return <>{brl(dado.valor)}</>;
   const dica = `${dado.motivo ?? "Alteração Pendente"} em ${dt(dado.data_evento)} · Último Valor Conhecido: ${brl(dado.valor_referencia)}`;
-  if (impressao) return <span className="op-tag op-tag-amber">A Definir</span>;
-  return <Tooltip><TooltipTrigger asChild><span tabIndex={0} className="op-tag op-tag-amber cursor-help whitespace-nowrap" aria-label={`A Definir: ${dica}`}>A Definir</span></TooltipTrigger><TooltipContent className="max-w-72">{dica}</TooltipContent></Tooltip>;
+  const rotulo = dado.motivo ?? "Alteração Pendente";
+  if (impressao) return <span className="op-tag op-tag-amber whitespace-normal text-left">{rotulo}</span>;
+  return <Tooltip><TooltipTrigger asChild><span tabIndex={0} className="op-tag op-tag-amber cursor-help whitespace-normal text-left" aria-label={dica}>{rotulo}</span></TooltipTrigger><TooltipContent className="max-w-72">{dica}</TooltipContent></Tooltip>;
 }
 
 export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: string; edificioNome: string }) {
@@ -66,7 +67,7 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
       {linha.celulas.map((dado, i) => <td className="text-right tabular-nums whitespace-nowrap" key={periodo.meses[i]}><Celula dado={dado} impressao={impressao} /></td>)}
     </tr>)}</tbody>
     <tfoot><tr className="border-t font-semibold"><td colSpan={2}>Total Previsto (Sem Alteração)</td>{grade.totais.map((valor, i) => <td key={periodo.meses[i]} className="text-right whitespace-nowrap tabular-nums">{brl(valor)}</td>)}</tr>
-      <tr><td colSpan={2}>Contratos a Definir</td>{grade.indefinidos.map((n, i) => <td key={periodo.meses[i]} className="text-right tabular-nums">{n}</td>)}</tr></tfoot>
+      <tr><td colSpan={2}>Contratos com Alteração</td>{grade.indefinidos.map((n, i) => <td key={periodo.meses[i]} className="text-right tabular-nums">{n}</td>)}</tr></tfoot>
   </table>;
   const alteracoes = (impressao: boolean) => <section className="space-y-3" aria-label={impressao ? undefined : "Contratos com Alteração no Período"}>
     <h3 className="text-base">Contratos com Alteração no Período</h3>

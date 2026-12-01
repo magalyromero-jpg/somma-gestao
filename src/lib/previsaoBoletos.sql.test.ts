@@ -7,10 +7,12 @@ const db = new PGlite();
 const eid = "00000000-0000-0000-0000-000000000001";
 const cid = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const readMigration = () => {
-  const filename = readdirSync("drizzle/migrations").find((f) => f.endsWith("_previsao_boletos.sql"));
+  const filename = readdirSync("drizzle/migrations").sort().reverse().find((f) => f.endsWith("_rotulos_boletos.sql") || f.endsWith("_previsao_boletos.sql"));
   const path = process.env.PREVISAO_SQL_PATH ?? (filename ? `drizzle/migrations/${filename}` : "");
   if (!path) throw new Error("Previsão de boletos migration missing");
-  return readFileSync(path, "utf8");
+  const sql = readFileSync(path, "utf8");
+  const inicio = sql.indexOf("create or replace function public.loc_previsao_boletos");
+  return inicio < 0 ? sql : sql.slice(inicio);
 };
 beforeAll(async () => {
   await db.exec(`
