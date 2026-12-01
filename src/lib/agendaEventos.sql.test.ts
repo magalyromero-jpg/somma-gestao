@@ -25,7 +25,7 @@ beforeAll(async () => {
      (4,3,'2025-05-20','2028-05-19',0);
   `);
   const sql = readFileSync("drizzle/migrations/0044_agenda_eventos_reais_rotulos_boletos.sql", "utf8");
-  await db.exec(sql.slice(0, sql.indexOf("create or replace view public.loc_v_agenda_notificacao")).replaceAll("current_date", "date '2026-12-01'"));
+  await db.exec(sql.slice(0, sql.indexOf("create or replace view public.loc_v_agenda_notificacao")).split("current_date").join("date '2026-12-01'"));
 }, 30000);
 afterAll(async () => db.close());
 it("início em janeiro/2026 não gera reajuste no mesmo mês, mas mantém aniversário de 2027", async () => {
