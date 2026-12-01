@@ -1,3 +1,9 @@
+# Previsão de Boletos
+- [x] Criar e testar localmente consulta somente leitura para os semestres de 2027 (9 testes SQL).
+- [x] Acrescentar seletor, tabela mensal e lista de alterações sem mudar Valores a Receber (4 testes de agregação).
+- [x] Exportar PDF timbrado em paisagem e conferir tela, visualização somente leitura e Orçado 2026 de R$ 6.855.976,20; totais definidos líquidos batem ao centavo com Valores a Receber.
+- [ ] Conferir Línea a R$ 38.000,00: aditivo não consta no cadastro; aguarda documento da usuária. Mantida A Definir sem alterar contratos.
+
 # Evolução do Aluguel
 - [ ] Acrescentar funções de leitura e conferir valores e fechamento da composição.
 - [ ] Acrescentar os dois blocos com filtros e gráficos, preservando os cartões e tabelas atuais.

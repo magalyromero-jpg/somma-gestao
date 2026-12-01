@@ -302,6 +302,13 @@
       "when": 1795726909521,
       "tag": "0042_agenda_renovacao_sem_novo_valor",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796156637444,
+      "tag": "0043_previsao_boletos",
+      "breakpoints": true
     }
   ]
 }

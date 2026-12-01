@@ -1,4 +1,5 @@
 # Architecture rules
+- Keep boleto issuance forecasts in a read-only security-invoker RPC and pure table aggregation; pending agenda events null the gross forecast, never changing receipts, budget, Reforecast or cash flow.
 - Keep rent evolution and composition in isolated read-only invoker RPCs and pure aggregation helpers; never feed their results into budget, Reforecast or cash flow.
 - Apply cash detail period filters only to displayed month arrays and totals; keep source queries and the imported-payment comparison window unchanged.
 - Define shared visual roles in `src/index.css` and reuse the UI components for page controls; global theme changes must not alter data queries or access rules.

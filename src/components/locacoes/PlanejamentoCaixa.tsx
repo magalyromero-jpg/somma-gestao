@@ -12,6 +12,8 @@ import { MESES_LONGOS, brl, dt } from "@/lib/locacoes";
 import { agruparLinhas, lerBoletos, mesesPlanejamento, pareceBoleto } from "@/lib/boletos";
 import { BoletosConferir } from "./BoletosConferir";
 import { ControleRecebimentos } from "./ControleRecebimentos";
+import { PrevisaoBoletos } from "./PrevisaoBoletos";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
 const db = supabase as any;
@@ -82,7 +84,11 @@ export function PlanejamentoCaixa({ data, admin }: { data: any; admin: boolean }
   ];
 
   return <div className="space-y-4">
-    <ControleRecebimentos data={data} ano={ano} outras={q?.outras ?? []} />
+    <Tabs defaultValue="receber" className="space-y-4">
+      <TabsList aria-label="Modo do Planejamento"><TabsTrigger value="receber">Valores a Receber</TabsTrigger><TabsTrigger value="previsao">Previsão de Boletos</TabsTrigger></TabsList>
+      <TabsContent value="receber"><ControleRecebimentos data={data} ano={ano} outras={q?.outras ?? []} /></TabsContent>
+      <TabsContent value="previsao"><PrevisaoBoletos edificioId={edificio} edificioNome={data.edificio.nome} /></TabsContent>
+    </Tabs>
     {admin && <Importacao edificio={edificio} contratos={data.contratosInfo ?? []} outras={nomesOutras} boletos={q?.boletos ?? []} />}
     {erroConsulta && <p role="alert" className="text-sm text-destructive">Não foi possível consultar os boletos: {erroConsulta.message}</p>}
     <BoletosConferir edificio={edificio} itens={q?.conferir ?? []} info={info} admin={admin} />

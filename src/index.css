@@ -178,9 +178,41 @@
 }
 
 @layer components {
+  .boletos-tabela { min-width: 1030px; border-collapse: collapse; }
+  .boletos-tabela th, .boletos-tabela td,
+  .boletos-alteracoes th, .boletos-alteracoes td { padding: 8px 10px; vertical-align: middle; }
+  .boletos-tabela td:first-child { min-width: 130px; }
+  .boletos-locatario { min-width: 140px; max-width: 200px; overflow-wrap: anywhere; }
   .num-positive { color: hsl(var(--success)); font-weight: 500; }
   .num-negative { color: hsl(var(--destructive)); font-weight: 500; }
   .leaflet-container { border-radius: var(--radius); }
+}
+
+@media print {
+  body.imprimindo-boletos > #root { display: none !important; }
+  body.imprimindo-boletos * { visibility: hidden !important; }
+  body.imprimindo-boletos .boletos-print,
+  body.imprimindo-boletos .boletos-print * { visibility: visible !important; }
+  body.imprimindo-boletos .boletos-print {
+    display: block !important; position: absolute; left: 0; top: 0; width: 100%;
+    color: hsl(var(--primary)); background: hsl(var(--primary-foreground));
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .boletos-print .boletos-cabecalho { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid hsl(var(--gold)); padding-bottom: 3mm; }
+  .boletos-print .boletos-cabecalho img { height: 14mm; }
+  .boletos-print .boletos-cabecalho div { text-align: right; font-size: 9pt; }
+  .boletos-print h1 { font-size: 15pt; margin: 5mm 0 2mm; }
+  .boletos-print .boletos-subtitulo { font-size: 8pt; margin-bottom: 4mm; }
+  .boletos-print .boletos-tabela { min-width: 0; width: 100%; font-size: 8pt; }
+  .boletos-print .boletos-tabela th { position: static; text-transform: none; }
+  .boletos-print .boletos-tabela th, .boletos-print .boletos-tabela td,
+  .boletos-print .boletos-alteracoes th, .boletos-print .boletos-alteracoes td { padding: 1.5mm; height: auto; }
+  .boletos-print .boletos-tabela td:first-child, .boletos-print .boletos-locatario { min-width: 0; }
+  .boletos-print table thead tr { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  .boletos-print thead { display: table-header-group; }
+  .boletos-print tfoot { display: table-row-group; }
+  .boletos-print tr { break-inside: avoid; page-break-inside: avoid; }
+  .boletos-print .op-tag { font-size: 8pt; }
 }
 
 /* Portal — semantic status palette shared by every screen */
@@ -308,3 +340,7 @@
 .agenda-realizado { background:hsl(var(--success)); }
 .agenda-dispensado { background:hsl(var(--muted-foreground)); }
 .agenda-tag { display:inline-block; border-radius:3px; padding:1px 6px; font-size:11px; }
+
+/* Boleto issuance uses continuous page scrolling and preserves literal month headings. */
+.portal-shell .boletos-tabela th, .portal-shell .boletos-alteracoes th { text-transform: none; letter-spacing: 0; }
+.portal-shell .boletos-tabela th, .portal-shell .boletos-tabela td { padding: 8px 10px; font-size: 12px; }
