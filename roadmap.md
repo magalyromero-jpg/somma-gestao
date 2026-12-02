@@ -1,3 +1,8 @@
+# Contrato Superia — Sala 1602
+- [x] Cadastrar locatária, contrato ativo, vigência e observação sem alterar os contratos encerrados; Orçado 2026 permaneceu R$ 6.855.976,20.
+- [ ] Aplicar carência, IPCA e vínculo das vagas existentes pela migration fornecida: parado porque não há administrador em loc_acessos; migration integralmente desfeita.
+- [ ] Conferir previsão jan–jun/2027, reajuste nov/2027 e vagas após liberar o Passo 2; PDF somente para anexação manual.
+
 # Atualização das telas
 - [x] Buscar Valores a Receber e calendário novamente a cada abertura, sem reutilizar cache antigo; lista Renovações também consulta ao abrir.
 - [x] Invalidar as quatro telas dependentes após registros da agenda e importações de pagamentos; registro já invalidava todas as consultas, comportamento preservado.
