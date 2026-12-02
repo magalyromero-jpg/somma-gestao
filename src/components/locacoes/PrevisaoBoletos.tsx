@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { FileSpreadsheet } from "lucide-react";
+import { gerarExcelBoletos, nomeArquivoBoletos } from "@/lib/previsaoBoletosExcel";
 import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -76,6 +78,18 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
     window.addEventListener("afterprint", limpar);
     window.print();
   };
+  const [gerandoExcel, setGerandoExcel] = useState(false);
+  const baixarExcel = async () => {
+    setGerandoExcel(true);
+    try {
+      const blob = await gerarExcelBoletos({ edificio: edificioNome, periodo: periodo.titulo, meses: periodo.meses, linhas: grade.linhas, cadastro, geradoEm });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = nomeArquivoBoletos(edificioNome, periodo.meses);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } finally { setGerandoExcel(false); }
+  };
   const tabela = (impressao: boolean) => <table className="boletos-tabela w-full text-xs" aria-label={impressao ? undefined : "Previsão Mensal de Boletos"}>
     <thead><tr className="border-b text-left"><th>Unidade</th><th>Locatário</th><th>Venc.</th>{periodo.meses.map((mes) => <th className="text-right" key={mes}>{mesNome(mes)}</th>)}</tr></thead>
     <tbody>{grade.linhas.map((linha) => <tr className="border-b" key={linha.id}>
@@ -98,6 +112,7 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
       <h2 className="text-lg">Previsão de Emissão de Boletos</h2>
       <Select value={semestre} onValueChange={(v) => setSemestre(v === "2" ? "2" : "1")}><SelectTrigger className="w-48" aria-label="Período da Previsão"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="1">1º Semestre 2027</SelectItem><SelectItem value="2">2º Semestre 2027</SelectItem></SelectContent></Select>
       <Button variant="outline" size="sm" onClick={exportar} disabled={isLoading || !!error || !grade.linhas.length}><Download className="h-4 w-4" />Exportar PDF</Button>
+      <Button variant="outline" size="sm" onClick={baixarExcel} disabled={gerandoExcel || isLoading || !!error || !grade.linhas.length}><FileSpreadsheet className="h-4 w-4" />Baixar Excel</Button>
     </div>
     <p className="text-sm text-muted-foreground">{subtitulo}</p>
     {error ? <p role="alert" className="text-destructive">Não foi possível consultar a previsão: {error.message}</p> : isLoading ? <p role="status">Carregando…</p> : !grade.linhas.length ? <p>Nenhum contrato ativo no período.</p> : <>{tabela(false)}{alteracoes(false)}</>}
