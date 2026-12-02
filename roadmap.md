@@ -1,3 +1,7 @@
+# Segurança — nove alertas selecionados
+- [x] Restringir as nove tabelas selecionadas aos perfis autorizados, sem alterar dados, cálculos ou outros alertas.
+- [x] 99 testes de permissões passaram; nove leituras autorizadas e bloqueios anônimos conferidos no portal autenticado, sem erros; Orçado 2026 R$ 6.855.976,20 preservado. Nova verificação resolveu os nove alertas, confirmados pela ferramenta de gestão; quatro alertas fora da seleção permanecem intocados.
+
 # Correções contratuais — conferência de dezembro/2026
 - [x] Executar migration solicitada para CS Trade, Cronos, Transit, Empório Figueira e Loja 02 com Magaly autorizada; trava conferiu todos os valores do Orçado 2026 antes/depois, R$ 6.855.976,20.
 - [x] Conferir previsão jan–jun/2027 pela tela autenticada e 13 testes somente leitura; cinco degraus futuros confirmados, sem reajustes IPCA para Cronos em 10/2027 ou Loja 02 em 03/2027; PDFs e lembretes de 2028 não executados.

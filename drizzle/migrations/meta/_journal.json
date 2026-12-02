@@ -330,6 +330,13 @@
       "when": 1796230598430,
       "tag": "0046_correcoes_contratos_conferencia_dezembro_2026",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796231026534,
+      "tag": "0047_restrict_nine_selected_security_policies",
+      "breakpoints": true
     }
   ]
 }
