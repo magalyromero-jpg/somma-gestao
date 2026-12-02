@@ -13,3 +13,4 @@
 - Store boleto nature per boleto and classify through an authorized RPC; imports must preserve that classification so subsequent bank exports cannot reintroduce non-rent charges into realized rent.
 - IPTU repassado aos locatários é só acompanhamento (loc_iptu/loc_iptu_parcelas): nunca soma em Orçado, Reforecast, Realizado, Planejamento ou Fluxo de Caixa; só o administrador marca parcelas, via RPC autorizada.
 - Receipts control and planning use loc_esperado_caixa for exit-prorated expectations; keep budget, contractual Reforecast and cash flow sources unchanged. Compose the receipts grid in src/lib/controleRecebimentos.ts with payment-month realized other revenues and due-month pending balances, preserving old collection functions.
+- Boleto forecast shows tenant document and due day by fetching loc_contratos via the RPC's contrato_id, never by changing loc_previsao_boletos, so forecasts stay unchanged.

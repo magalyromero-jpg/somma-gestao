@@ -11,7 +11,7 @@ import sommaLogo from "@/assets/somma-logo-dark.png";
 
 const mesesNomes = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 const mesNome = (mes: string) => `${mesesNomes[Number(mes.slice(5, 7)) - 1]}/${mes.slice(0, 4)}`;
-const subtitulo = "Valor do contrato em vigor, por mês de vencimento (dia 05). Em destaque: meses com ajuste de índice ou vencimento de contrato ainda sem valor definido.";
+const subtitulo = "Valor do contrato em vigor, por mês de vencimento. Em destaque: meses com ajuste de índice ou vencimento de contrato ainda sem valor definido.";
 
 function Celula({ dado, impressao }: { dado: BoletoPrevisto | undefined; impressao: boolean }) {
   if (!dado) return <>—</>;
@@ -37,6 +37,19 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
     },
   });
   const grade = gradeBoletos(data, periodo.meses);
+  const ids = [...new Set(data.map((d) => d.contrato_id))].sort();
+  const { data: cadastro = {} } = useQuery({
+    queryKey: ["loc-previsao-boletos-cadastro", edificioId, ids.join(",")],
+    enabled: ids.length > 0,
+    staleTime: 0,
+    gcTime: 0,
+    refetchOnMount: "always",
+    queryFn: async () => {
+      const r = await supabase.from("loc_contratos").select("id, dia_vencimento, loc_locatarios(documento)").in("id", ids);
+      if (r.error) throw r.error;
+      return Object.fromEntries((r.data ?? []).map((c) => [c.id, { dia: c.dia_vencimento, documento: (c.loc_locatarios as { documento: string | null } | null)?.documento ?? null }])) as Record<string, { dia: number | null; documento: string | null }>;
+    },
+  });
   const geradoEm = new Date().toLocaleDateString("pt-BR");
   const titulo = `Previsão de Emissão de Boletos · ${periodo.titulo}`;
   const exportar = () => {
@@ -64,13 +77,14 @@ export function PrevisaoBoletos({ edificioId, edificioNome }: { edificioId: stri
     window.print();
   };
   const tabela = (impressao: boolean) => <table className="boletos-tabela w-full text-xs" aria-label={impressao ? undefined : "Previsão Mensal de Boletos"}>
-    <thead><tr className="border-b text-left"><th>Unidade</th><th>Locatário</th>{periodo.meses.map((mes) => <th className="text-right" key={mes}>{mesNome(mes)}</th>)}</tr></thead>
+    <thead><tr className="border-b text-left"><th>Unidade</th><th>Locatário</th><th>Venc.</th>{periodo.meses.map((mes) => <th className="text-right" key={mes}>{mesNome(mes)}</th>)}</tr></thead>
     <tbody>{grade.linhas.map((linha) => <tr className="border-b" key={linha.id}>
-      <td>{linha.unidades}</td><td className="boletos-locatario">{linha.locatario}</td>
+      <td>{linha.unidades}</td><td className="boletos-locatario">{linha.locatario}<span className="block text-[10px] text-muted-foreground">{cadastro[linha.id]?.documento?.trim() || "CNPJ não informado"}</span></td>
+      <td className="whitespace-nowrap tabular-nums">{cadastro[linha.id]?.dia ? `dia ${String(cadastro[linha.id]?.dia).padStart(2, "0")}` : "—"}</td>
       {linha.celulas.map((dado, i) => <td className="text-right tabular-nums whitespace-nowrap" key={periodo.meses[i]}><Celula dado={dado} impressao={impressao} /></td>)}
     </tr>)}</tbody>
-    <tfoot><tr className="border-t font-semibold"><td colSpan={2}>Total Previsto (Sem Alteração)</td>{grade.totais.map((valor, i) => <td key={periodo.meses[i]} className="text-right whitespace-nowrap tabular-nums">{brl(valor)}</td>)}</tr>
-      <tr><td colSpan={2}>Contratos com Alteração</td>{grade.indefinidos.map((n, i) => <td key={periodo.meses[i]} className="text-right tabular-nums">{n}</td>)}</tr></tfoot>
+    <tfoot><tr className="border-t font-semibold"><td colSpan={3}>Total Previsto (Sem Alteração)</td>{grade.totais.map((valor, i) => <td key={periodo.meses[i]} className="text-right whitespace-nowrap tabular-nums">{brl(valor)}</td>)}</tr>
+      <tr><td colSpan={3}>Contratos com Alteração</td>{grade.indefinidos.map((n, i) => <td key={periodo.meses[i]} className="text-right tabular-nums">{n}</td>)}</tr></tfoot>
   </table>;
   const alteracoes = (impressao: boolean) => <section className="space-y-3" aria-label={impressao ? undefined : "Contratos com Alteração no Período"}>
     <h3 className="text-base">Contratos com Alteração no Período</h3>
