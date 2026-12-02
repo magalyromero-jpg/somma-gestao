@@ -149,7 +149,11 @@ export function PortalEdificio({ edificioId, modo }: { edificioId?: string; modo
           {modo === "admin" && <Button variant="outline" size="sm" onClick={() => setComoCliente((v) => !v)}>{comoCliente ? "Voltar para Admin" : "Ver como Cliente"}</Button>}
         </>}
       />
-      <Tabs key={comoCliente ? "cli" : "adm"} value={aba} onValueChange={setAba} className="space-y-4">
+      <Tabs key={comoCliente ? "cli" : "adm"} value={aba} onValueChange={(proxima) => {
+        setAba(proxima);
+        // A lista de renovações usa a agenda do cabeçalho, que permanece montada.
+        if (proxima === "renovacoes") void agenda.refetch();
+      }} className="space-y-4">
         <div className="overflow-x-auto"><TabsList>
           <TabsTrigger value="geral">Visão Geral</TabsTrigger>
           <TabsTrigger value="caixa">Fluxo de Caixa</TabsTrigger>

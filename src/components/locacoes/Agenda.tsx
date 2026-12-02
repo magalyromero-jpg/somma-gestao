@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { MESES_LONGOS, brl, dt, indiceLabel } from "@/lib/locacoes";
+import { consultaSempreAtualizada } from "@/lib/atualizacaoLocacoes";
 import { RENOVACAO_LABEL, STATUS_LABEL, TIPO_LABEL, TIPO_LETRA, filtrar, itensAviso, mesDe, ordenar, pendentesAnteriores, type EventoAgenda, type FiltroAgenda } from "@/lib/agenda";
 
 const db = supabase as any;
@@ -28,6 +29,7 @@ const fmt = (v: number | null | undefined) => (v == null ? "" : Number(v).toLoca
 export function useAgenda(edificioId: string) {
   return useQuery({
     queryKey: ["loc-agenda", edificioId], enabled: !!edificioId,
+    ...consultaSempreAtualizada,
     queryFn: async () => {
       const [ev, nt] = await Promise.all([
         db.from("loc_v_agenda_contratos").select("*").eq("edificio_id", edificioId).order("data_evento"),
@@ -165,6 +167,7 @@ export function PainelRegistrar({ evento, admin, linha, vigencias, edificioId, o
     setAditivo(false);
   }
   const set = (k: string) => (ev: any) => setF({ ...f, [k]: ev.target.value });
+  // Preserva a atualização ampla: inclui boletos, recebimentos, visão geral e evolução.
   const atualizarTudo = () => qc.invalidateQueries();
   const registrar = async (status: "realizado" | "em_andamento" | "dispensado") => {
     if (!e) return;

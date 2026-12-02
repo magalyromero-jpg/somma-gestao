@@ -1,3 +1,8 @@
+# Atualização das telas
+- [x] Buscar Valores a Receber e calendário novamente a cada abertura, sem reutilizar cache antigo; lista Renovações também consulta ao abrir.
+- [x] Invalidar as quatro telas dependentes após registros da agenda e importações de pagamentos; registro já invalidava todas as consultas, comportamento preservado.
+- [x] 24 testes passaram; abertura e quatro telas conferidas após registros/importação interceptados sem gravações; Orçado 2026 lido como R$ 6.855.976,20.
+
 # Previsão de Boletos
 - [x] Registrar nova vigência Línea e valores fixos; antiga intacta, dezembro/2026 R$ 35.000,00 e janeiro/2027 R$ 38.000,00; Orçado R$ 6.855.976,20 e Reforecast 2026 R$ 7.487.576,32 preservados. PDF fica para anexação manual.
 - [x] Corrigir eventos de início/aditivo e rótulos específicos; 19 testes passaram, tela/calendário e três páginas do PDF conferidos, Orçado/Reforecast preservados e pendência real listada.

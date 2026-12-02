@@ -1,4 +1,5 @@
 # Architecture rules
+- Share fresh-on-open query options and prefix-based receipt-import invalidation in a frontend helper; agenda registration retains full query invalidation so every dependent view refreshes without changing SQL or calculations.
 - Keep boleto issuance forecasts in a read-only security-invoker RPC and pure table aggregation; pending agenda events null the gross forecast, never changing receipts, budget, Reforecast or cash flow.
 - Keep rent evolution and composition in isolated read-only invoker RPCs and pure aggregation helpers; never feed their results into budget, Reforecast or cash flow.
 - Apply cash detail period filters only to displayed month arrays and totals; keep source queries and the imported-payment comparison window unchanged.

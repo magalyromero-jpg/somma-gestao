@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { brl, dt, num2, formatoPagamentoPermitido } from "@/lib/locacoes";
+import { invalidarTelasLocacoes } from "@/lib/atualizacaoLocacoes";
 
 const db = supabase as any;
 
@@ -84,8 +85,8 @@ export function ImportarPagamentos({ data, porContrato }: { data: any; porContra
       const { data: out, error } = await db.rpc("loc_importar_pagamentos", { p_edificio: data.edificio.id, p_arquivo: f.name, p_linhas: linhas });
       if (error) throw error;
       setRes(out);
+      await invalidarTelasLocacoes(qc);
       await carregarCodigos();
-      qc.invalidateQueries({ queryKey: ["loc-edificio"] });
     } catch (e) {
       setErro((e as Error).message);
       toast({ title: "Não foi possível importar", description: (e as Error).message, variant: "destructive" });
@@ -97,8 +98,8 @@ export function ImportarPagamentos({ data, porContrato }: { data: any; porContra
     const { error } = await db.from("loc_codigos_lidderar").update({ contrato_id: valor }).eq("edificio_id", data.edificio.id).eq("codigo", codigo);
     if (error) return toast({ title: "Não foi possível vincular", description: error.message, variant: "destructive" });
     await db.rpc("loc_remapear_pagamentos", { p_edificio: data.edificio.id });
+    await invalidarTelasLocacoes(qc);
     await carregarCodigos();
-    qc.invalidateQueries({ queryKey: ["loc-edificio"] });
     toast({ title: "Código vinculado" });
   };
 

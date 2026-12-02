@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { MESES_LONGOS, num2 } from "@/lib/locacoes";
+import { consultaSempreAtualizada } from "@/lib/atualizacaoLocacoes";
 import sommaLogo from "@/assets/somma-logo-dark.png";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -29,7 +30,8 @@ export function ControleRecebimentos({ data }: { data: any; ano?: number; outras
   const mover = (d: number) => { const t = tAtual + d; if (t >= minT && t <= maxT) irPara(t); };
   const mes = `${ref.a}-${String(ref.m + 1).padStart(2, "0")}-01`;
   const { data: q, error, isLoading } = useQuery({
-    queryKey: ["loc-controle-recebimentos", edificio, "mes", ref.a], staleTime: Infinity,
+    queryKey: ["loc-controle-recebimentos", edificio, "mes", ref.a],
+    ...consultaSempreAtualizada,
     queryFn: async () => {
       const rs = await Promise.all([
         db.rpc("loc_controle_recebimentos", { p_edificio: edificio, p_ano: ref.a }),
