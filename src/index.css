@@ -350,3 +350,32 @@
 .orc-degrau { background: #DCE9F7; color: #1D4F91; }
 .orc-indice { background: #FDECC8; color: #8A5A00; }
 .orc-mantem { background: #E5E7EB; color: #4B5563; }
+
+@media print {
+  body.imprimindo-orcado > #root { display: none !important; }
+  body.imprimindo-orcado * { visibility: hidden !important; }
+  body.imprimindo-orcado .orcado-print, body.imprimindo-orcado .orcado-print * { visibility: visible !important; }
+  body.imprimindo-orcado .orcado-print {
+    display: block !important; position: absolute; left: 0; top: 0; width: 279mm !important; max-width: 279mm;
+    font-family: 'Inter', system-ui, sans-serif; color: #2E3E44;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+  .orcado-print .op-cab { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 0.4mm solid #CC8B15; padding-bottom: 2mm; }
+  .orcado-print .op-cab img { height: 12mm; }
+  .orcado-print .op-cab div { text-align: right; font-size: 8pt; color: #4D6571; }
+  .orcado-print .op-cab p { margin: 0; }
+  .orcado-print h1 { font-size: 14pt; font-weight: 700; margin: 4mm 0 1mm; }
+  .orcado-print .op-faixa { font-size: 8pt; color: #4D6571; margin: 0 0 2mm; }
+  .orcado-print .op-legenda { display: flex; gap: 2mm; font-size: 7pt; margin-bottom: 2mm; }
+  .orcado-print .op-legenda span { border: 0.2mm solid #ccc; padding: 0.6mm 1.5mm; border-radius: 1mm; }
+  .orcado-print table { width: 100% !important; min-width: 0 !important; table-layout: fixed; border-collapse: collapse; font-size: 6.4pt; }
+  .orcado-print th:nth-child(1) { width: 20mm; } .orcado-print th:nth-child(2) { width: 36mm; } .orcado-print th:last-child { width: 18mm; }
+  .orcado-print thead { display: table-header-group; }
+  .orcado-print tr { break-inside: avoid; page-break-inside: avoid; }
+  .orcado-print th { background: #2E3E44 !important; color: #fff !important; padding: 1.2mm 1mm !important; text-align: right; text-transform: none !important; letter-spacing: 0 !important; font-size: 6.6pt !important; position: static !important; }
+  .orcado-print th:nth-child(-n+2), .orcado-print td:nth-child(-n+2) { text-align: left; }
+  .orcado-print td { border-bottom: 0.2mm solid #ddd; padding: 0.8mm 0.8mm !important; height: auto !important; font-size: 6.2pt !important; letter-spacing: 0 !important; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .orcado-print td:nth-child(-n+2) { white-space: normal !important; overflow-wrap: anywhere; }
+  .orcado-print .op-b { font-weight: 700; }
+  .orcado-print .op-total td { font-weight: 700; border-top: 0.4mm solid #2E3E44; }
+}

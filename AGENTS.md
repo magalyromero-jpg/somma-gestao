@@ -16,3 +16,4 @@
 - Boleto forecast shows tenant document and due day by fetching loc_contratos via the RPC's contrato_id, never by changing loc_previsao_boletos, so forecasts stay unchanged.
 - Build the boleto forecast Excel in the browser with exceljs (src/lib/previsaoBoletosExcel.ts) from the same grid as the screen; totals are formulas and selos are text so they never enter sums.
 - Orçado 2027+ is projected by loc_orcamento_projetado with fixed index premises in loc_orcamento_premissas (history via trigger); the frontend (src/lib/orcado2027.ts) only nets retention and aggregates, and 2026's loc_orcado_caixa path stays untouched.
+- Freeze a year's budget only via loc_orcamento_congelar (admin RPC): it locks premises and snapshots loc_orcamento_projetado into loc_orcamento_congelado, which the screen reads instead of the live projection once present.

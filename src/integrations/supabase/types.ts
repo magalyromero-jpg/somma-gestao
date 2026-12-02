@@ -2631,6 +2631,63 @@ export type Database = {
           },
         ]
       }
+      loc_orcamento_congelado: {
+        Row: {
+          ano: number
+          congelado_em: string
+          congelado_por: string | null
+          contrato_id: string
+          edificio_id: string
+          locatario: string | null
+          marca: string
+          mes_referencia: string | null
+          mes_vencimento: string
+          percentual: number | null
+          unidades: string | null
+          valor: number
+          valor_base: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ano: number
+          congelado_em?: string
+          congelado_por?: string | null
+          contrato_id: string
+          edificio_id: string
+          locatario?: string | null
+          marca: string
+          mes_referencia?: string | null
+          mes_vencimento: string
+          percentual?: number | null
+          unidades?: string | null
+          valor: number
+          valor_base?: number | null
+        }
+        Update: {
+          ano?: number
+          congelado_em?: string
+          congelado_por?: string | null
+          contrato_id?: string
+          edificio_id?: string
+          locatario?: string | null
+          marca?: string
+          mes_referencia?: string | null
+          mes_vencimento?: string
+          percentual?: number | null
+          unidades?: string | null
+          valor?: number
+          valor_base?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loc_orcamento_congelado_edificio_id_fkey"
+            columns: ["edificio_id"]
+            isOneToOne: false
+            referencedRelation: "loc_edificios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loc_orcamento_premissas: {
         Row: {
           ano: number
@@ -4868,6 +4925,10 @@ export type Database = {
           mes: string
           valor: number
         }[]
+      }
+      loc_orcamento_congelar: {
+        Args: { p_ano: number; p_edificio: string }
+        Returns: number
       }
       loc_orcamento_projetado: {
         Args: { p_ano: number; p_edificio: string }

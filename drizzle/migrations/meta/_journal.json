@@ -344,6 +344,13 @@
       "when": 1796237572366,
       "tag": "0048_orcado_2027_premissas_projecao",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796237967764,
+      "tag": "0049_orcado_congelado_snapshot",
+      "breakpoints": true
     }
   ]
 }

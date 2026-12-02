@@ -10,19 +10,21 @@ import { cn } from "@/lib/utils";
 import { MESES, brl, dt, num2 } from "@/lib/locacoes";
 import { liquido, montarOrcado, type Celula, type Marca } from "@/lib/orcado2027";
 import { toast } from "sonner";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import sommaLogo from "@/assets/somma-logo-dark.png";
 
 const db = supabase as any;
 const ROTULO: Record<string, string> = { IPCA: "IPCA", IGPM: "IGP-M", MEDIA: "Média IPCA/IGP-M", NENHUM: "Nenhum", FIXO: "Fixo" };
 const pctBR = (n: number) => `${Number(n).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 export const LEGENDA_MARCAS: [Marca, string][] = [["firme", "Firme: valor do contrato em vigor"], ["degrau", "Degrau ou carência prevista em contrato"], ["indice", "Reajuste por índice com % fixo"], ["mantem", "Vence ou renova no ano: mantém o valor atual"]];
 
-export function faixaPremissas(ano: number, prem: any[], baseMes: string | null, nomes: Record<string, string>) {
-  const ordem = ["IGPM", "IPCA", "MEDIA"];
-  const txt = ordem.map((i) => prem.find((p) => p.indice === i)).filter(Boolean).map((p) => `${ROTULO[p.indice]} ${pctBR(p.percentual)}`).join(" · ");
+const mesAbrev = (m?: string | null) => (m ? `${MESES[Number(m.slice(5, 7)) - 1].toLowerCase()}/${m.slice(0, 4)}` : null);
+export function faixaPremissas(ano: number, prem: any[], bases: Record<string, string | null>, nomes: Record<string, string>) {
+  const ordem = ["IPCA", "IGPM", "MEDIA"];
+  const txt = ordem.map((i) => prem.find((p) => p.indice === i)).filter(Boolean).map((p) => `${p.indice === "MEDIA" ? "Média" : ROTULO[p.indice]} ${pctBR(p.percentual)}${mesAbrev(bases[p.indice]) ? ` (base ${mesAbrev(bases[p.indice])})` : ""}`).join(" · ");
   const cong = prem.length > 0 && prem.every((p) => p.congelado);
   const est = cong ? `congelado em ${dt(String(prem[0].atualizado_em).slice(0, 10))} por ${nomes[prem[0].atualizado_por] ?? "—"}` : "em edição";
-  const base = baseMes ? `${MESES[Number(baseMes.slice(5, 7)) - 1].toLowerCase()}/${baseMes.slice(0, 4)}` : "—";
-  return `Premissas ${ano}: ${txt || "não cadastradas"} (fixos para o ano todo; base: acumulado 12m de ${base}; ${est})`;
+  return `Premissas ${ano}: ${txt || "não cadastradas"} (fixos para o ano todo; acumulado 12 meses; ${est})`;
 }
 
 export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
@@ -30,6 +32,8 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
   const qc = useQueryClient();
   const [visao, setVisao] = useState<"orc" | "ref" | "real" | "or">("orc");
   const [hist, setHist] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
+  const [congelando, setCongelando] = useState(false);
   const q = useQuery({
     queryKey: ["loc-orcado-premissas", ed, ano],
     queryFn: async () => {
@@ -39,22 +43,25 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
         db.from("loc_orcamento_premissas_hist").select("*").eq("edificio_id", ed).eq("ano", ano).order("alterado_em", { ascending: false }),
         db.from("loc_contratos").select("id,indice,retencao_pct,retencao_orcada_pct").eq("edificio_id", ed),
         db.rpc("loc_previsto_caixa", { p_edificio: ed, p_ano: ano }),
-        db.from("loc_indices").select("indice,mes").in("indice", ["IPCA", "IGPM"]).order("mes", { ascending: false }).limit(2),
+        db.from("loc_indices").select("indice,mes").eq("indice", "IPCA").order("mes", { ascending: false }).limit(1),
+        db.from("loc_indices").select("indice,mes").eq("indice", "IGPM").order("mes", { ascending: false }).limit(1),
+        db.from("loc_orcamento_congelado").select("*").eq("edificio_id", ed).eq("ano", ano),
       ]);
       for (const r of rs) if (r.error) throw r.error;
-      const [proj, prem, hst, contr, prev, idx] = rs.map((r: any) => r.data ?? []);
+      const [projVivo, prem, hst, contr, prev, ipca, igpm, foto] = rs.map((r: any) => r.data ?? []);
+      const proj = foto.length ? foto : projVivo;
       const ids = [...new Set([...prem.map((p: any) => p.atualizado_por), ...hst.map((h: any) => h.alterado_por)].filter(Boolean))];
       const pf = ids.length ? await db.from("profiles").select("user_id,nome,email").in("user_id", ids) : { data: [] };
       const nomes: Record<string, string> = Object.fromEntries((pf.data ?? []).map((p: any) => [p.user_id, p.nome || p.email]));
-      const baseMes = idx.reduce((m: string | null, x: any) => (!m || x.mes > m ? x.mes : m), null);
-      return { proj, prem, hst, contr, prev, nomes, baseMes };
+      const bases = { IPCA: ipca[0]?.mes ?? null, IGPM: igpm[0]?.mes ?? null };
+      return { proj, prem, hst, contr, prev, nomes, bases, foto: foto.length > 0 };
     },
   });
   const r = useMemo(() => q.data && montarOrcado(q.data.proj, q.data.contr), [q.data]);
   if (q.isLoading) return <p className="text-sm text-muted-foreground">Carregando Orçado {ano}…</p>;
   if (q.error || !q.data || !r) return <p className="text-sm text-destructive">Não foi possível carregar o Orçado {ano}: {(q.error as Error)?.message}</p>;
-  const { prem, hst, contr, prev, nomes, baseMes } = q.data;
-  const faixa = faixaPremissas(ano, prem, baseMes, nomes);
+  const { prem, hst, contr, prev, nomes, bases } = q.data;
+  const faixa = faixaPremissas(ano, prem, bases, nomes);
   const congelado = prem.length > 0 && prem.every((p: any) => p.congelado);
   const idxContrato = new Map<string, string>(contr.map((c: any) => [c.id, c.indice]));
   const ret = new Map<string, any>(contr.map((c: any) => [c.id, c]));
@@ -73,6 +80,37 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
   const dica = (c: Celula, id: string) => c.marca === "indice" && c.base != null ? `Base ${brl(liquido(c.base, ret.get(id)))} + ${pctBR(c.percentual ?? 0)} (${ROTULO[idxContrato.get(id) ?? ""] ?? idxContrato.get(id)} fixo ${ano})` : c.marca === "mantem" ? "Vence ou renova no ano sem valor registrado: mantém o valor atual" : c.marca === "degrau" ? "Degrau ou carência prevista em contrato" : undefined;
   const Faixa = () => <div className="rounded-md border bg-muted/40 px-3 py-2 text-xs" data-testid="faixa-premissas">{faixa} · <button className="underline" onClick={() => setHist(true)}>ver histórico</button></div>;
 
+  const congelar = async () => {
+    setCongelando(true);
+    const { data: tot, error } = await db.rpc("loc_orcamento_congelar", { p_edificio: ed, p_ano: ano });
+    setCongelando(false); setConfirmar(false);
+    if (error) return toast.error(error.message);
+    toast.success(`Orçado ${ano} congelado (bruto ${brl(Number(tot))})`);
+    qc.invalidateQueries({ queryKey: ["loc-orcado-premissas", ed, ano] });
+  };
+  const exportarPdf = () => {
+    const anterior = document.title;
+    document.title = `Orcado_${ano}_${data.edificio.nome.replace(/\s+/g, "_")}`;
+    const original = document.querySelector(".orcado-print");
+    if (!original) return;
+    const copia = original.cloneNode(true) as HTMLElement;
+    copia.classList.remove("hidden"); copia.removeAttribute("aria-hidden"); copia.id = "orcado-impressao";
+    document.body.appendChild(copia);
+    document.body.classList.add("imprimindo-orcado");
+    const st = document.createElement("style");
+    st.id = "orcado-print-page";
+    st.textContent = `@page { size: A4 landscape; margin: 10mm 8mm 12mm;
+      @bottom-left { content: "Somma MFO"; font: 8pt Inter, sans-serif; color: #4D6571; }
+      @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 8pt Inter, sans-serif; color: #4D6571; } }`;
+    document.head.appendChild(st);
+    const limpar = () => { document.body.classList.remove("imprimindo-orcado"); document.title = anterior; st.remove(); copia.remove(); window.removeEventListener("afterprint", limpar); };
+    window.addEventListener("afterprint", limpar);
+    window.print();
+  };
+  const botoesExport = <>
+    <Button size="sm" variant="outline" onClick={exportarPdf}>Baixar PDF</Button>
+    <Button size="sm" variant="outline" onClick={() => exportarExcel(ano, data.edificio.nome, faixa, r.lista, dica)}>Baixar Excel</Button>
+  </>;
   const valorVisao = (l: typeof r.lista[number], i: number) => visao === "orc" ? l.meses[i].valor : visao === "ref" ? refMes(l.contrato_id, i) : visao === "real" ? realMes(l.contrato_id, i) : realMes(l.contrato_id, i) - l.meses[i].valor;
   const totMes = (i: number) => r.lista.reduce((s, l) => s + valorVisao(l, i), 0);
 
@@ -89,7 +127,10 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
       </tr>; })}</tbody></table></div>
       <p className="mt-2 text-xs text-muted-foreground">Índice Fixo usa o percentual do próprio contrato. {congelado ? "Premissas congeladas." : data.admin ? "Editável até o congelamento." : "Somente leitura."}</p>
     </Bloco>
-    <Bloco titulo={`Orçado ${ano} por mês de vencimento (R$)`}>
+    <Bloco titulo={`Orçado ${ano} por mês de vencimento (R$)`} acao={<div className="flex flex-wrap gap-2">
+      {botoesExport}
+      {data.admin && !congelado && <Button size="sm" onClick={() => setConfirmar(true)}>Congelar Orçado {ano}</Button>}
+    </div>}>
       <div className={tableClasses.wrap}><table className={tableClasses.table}><thead><tr className={tableClasses.head}><th className={tableClasses.th}>Mês</th><th className={cn(tableClasses.th, "text-right")}>Orçado (R$)</th></tr></thead>
         <tbody>{r.porMes.map((v, i) => <tr key={i}><td className={tableClasses.td}>{MESES[i]}/{ano}</td><td className={tableClasses.num}>{num2(v)}</td></tr>)}
           <tr className="font-bold"><td className={tableClasses.td}>Total</td><td className={tableClasses.num}>{num2(r.total)}</td></tr></tbody></table></div>
@@ -97,7 +138,7 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
     </Bloco>
     <Bloco titulo="Detalhe por Unidade" acao={<div className="flex flex-wrap gap-2">
       {([["orc", "Orçado"], ["ref", "Reforecast"], ["real", "Realizado"], ["or", "Orçado × Realizado"]] as const).map(([v, l]) => <Button key={v} size="sm" variant={visao === v ? "default" : "outline"} aria-pressed={visao === v} onClick={() => setVisao(v)}>{l}</Button>)}
-      <Button size="sm" variant="outline" onClick={() => exportarExcel(ano, data.edificio.nome, faixa, r.lista, dica)}>Baixar Excel</Button>
+      {botoesExport}
     </div>}>
       <Faixa />
       {visao === "orc" && <div className="my-2 flex flex-wrap gap-2 text-xs">{LEGENDA_MARCAS.map(([m, l]) => <span key={m} className={cn("rounded border px-2 py-0.5", `orc-${m}`)}>{l}</span>)}</div>}
@@ -110,6 +151,24 @@ export function Orcado2027({ data, ano = 2027 }: { data: any; ano?: number }) {
         <tr className="font-bold"><td className={tableClasses.td}>Total</td><td className={tableClasses.td}></td>{MESES.map((_m, i) => <td key={i} className={tableClasses.num}>{num2(totMes(i))}</td>)}<td className={tableClasses.num}>{num2(MESES.reduce((s, _m, i) => s + totMes(i), 0))}</td></tr>
       </tbody></table></div>
     </Bloco>
+    <AlertDialog open={confirmar} onOpenChange={setConfirmar}><AlertDialogContent>
+      <AlertDialogHeader><AlertDialogTitle>Congelar Orçado {ano}?</AlertDialogTitle>
+        <AlertDialogDescription asChild><div className="space-y-2 text-sm">
+          <p>Total do Orçado {ano}: <strong>{brl(r.total)}</strong></p>
+          <ul className="list-disc pl-5">{prem.map((p: any) => <li key={p.indice}>{ROTULO[p.indice]}: {pctBR(p.percentual)}{bases[p.indice] ? ` (base ${mesAbrev(bases[p.indice])})` : ""}</li>)}</ul>
+          <p>As premissas ficam fixas (o histórico registra) e o Orçado {ano} é gravado como está agora. Não dá para desfazer pela tela.</p>
+        </div></AlertDialogDescription></AlertDialogHeader>
+      <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction disabled={congelando} onClick={(e) => { e.preventDefault(); congelar(); }}>Congelar</AlertDialogAction></AlertDialogFooter>
+    </AlertDialogContent></AlertDialog>
+    <div className="orcado-print hidden" aria-hidden="true">
+      <div className="op-cab"><img src={sommaLogo} alt="Somma" /><div><p>{data.edificio.nome} | Gestão de Locações</p><p>Gerado em {new Date().toLocaleDateString("pt-BR")} {new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</p></div></div>
+      <h1>Orçado {ano} — {data.edificio.nome}</h1>
+      <p className="op-faixa">{faixa}</p>
+      <div className="op-legenda">{LEGENDA_MARCAS.map(([m, l]) => <span key={m} className={`orc-${m}`}>{l}</span>)}</div>
+      <table><thead><tr><th>Unidade</th><th>Locatário</th>{MESES.map((m) => <th key={m}>{m}</th>)}<th>Total</th></tr></thead>
+        <tbody>{r.lista.map((l) => <tr key={l.contrato_id}><td>{l.unidades}</td><td>{l.locatario}</td>{l.meses.map((c, i) => <td key={i} className={`orc-${c.marca}`}>{Math.abs(c.valor) < 0.005 ? "—" : num2(c.valor)}</td>)}<td className="op-b">{num2(l.meses.reduce((s, c) => s + c.valor, 0))}</td></tr>)}
+          <tr className="op-total"><td>Total</td><td></td>{r.porMes.map((v, i) => <td key={i}>{num2(v)}</td>)}<td>{num2(r.total)}</td></tr></tbody></table>
+    </div>
     <Dialog open={hist} onOpenChange={setHist}><DialogContent className="max-w-2xl"><DialogHeader><DialogTitle>Histórico das premissas {ano}</DialogTitle></DialogHeader>
       <div className={tableClasses.wrap}><table className={tableClasses.table}><thead><tr className={tableClasses.head}>{["Quando", "Quem", "Índice", "% anterior", "% novo", "Congelado"].map((h) => <th key={h} className={tableClasses.th}>{h}</th>)}</tr></thead>
         <tbody>{hst.map((h: any) => <tr key={h.id}><td className={tableClasses.td}>{dt(String(h.alterado_em).slice(0, 10))} {String(h.alterado_em).slice(11, 16)}</td><td className={tableClasses.td}>{nomes[h.alterado_por] ?? "—"}</td><td className={tableClasses.td}>{ROTULO[h.indice] ?? h.indice}</td><td className={tableClasses.num}>{h.percentual_anterior == null ? "—" : pctBR(h.percentual_anterior)}</td><td className={tableClasses.num}>{pctBR(h.percentual_novo)}</td><td className={tableClasses.td}>{h.congelado ? "Sim" : "Não"}</td></tr>)}</tbody></table></div>
