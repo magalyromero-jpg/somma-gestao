@@ -316,6 +316,13 @@
       "when": 1796157469311,
       "tag": "0044_agenda_eventos_reais_rotulos_boletos",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1796221450850,
+      "tag": "0045_agenda_sem_duplicidade_selo_fim_mes",
+      "breakpoints": true
     }
   ]
 }
