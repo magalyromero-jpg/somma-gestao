@@ -15,3 +15,4 @@
 - Receipts control and planning use loc_esperado_caixa for exit-prorated expectations; keep budget, contractual Reforecast and cash flow sources unchanged. Compose the receipts grid in src/lib/controleRecebimentos.ts with payment-month realized other revenues and due-month pending balances, preserving old collection functions.
 - Boleto forecast shows tenant document and due day by fetching loc_contratos via the RPC's contrato_id, never by changing loc_previsao_boletos, so forecasts stay unchanged.
 - Build the boleto forecast Excel in the browser with exceljs (src/lib/previsaoBoletosExcel.ts) from the same grid as the screen; totals are formulas and selos are text so they never enter sums.
+- Orçado 2027+ is projected by loc_orcamento_projetado with fixed index premises in loc_orcamento_premissas (history via trigger); the frontend (src/lib/orcado2027.ts) only nets retention and aggregates, and 2026's loc_orcado_caixa path stays untouched.

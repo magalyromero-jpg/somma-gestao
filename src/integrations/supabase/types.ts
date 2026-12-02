@@ -2631,6 +2631,88 @@ export type Database = {
           },
         ]
       }
+      loc_orcamento_premissas: {
+        Row: {
+          ano: number
+          atualizado_em: string
+          atualizado_por: string | null
+          congelado: boolean
+          edificio_id: string
+          fonte: string | null
+          indice: string
+          percentual: number
+        }
+        ComputedFields: never
+        Insert: {
+          ano: number
+          atualizado_em?: string
+          atualizado_por?: string | null
+          congelado?: boolean
+          edificio_id: string
+          fonte?: string | null
+          indice: string
+          percentual: number
+        }
+        Update: {
+          ano?: number
+          atualizado_em?: string
+          atualizado_por?: string | null
+          congelado?: boolean
+          edificio_id?: string
+          fonte?: string | null
+          indice?: string
+          percentual?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loc_orcamento_premissas_edificio_id_fkey"
+            columns: ["edificio_id"]
+            isOneToOne: false
+            referencedRelation: "loc_edificios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      loc_orcamento_premissas_hist: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          ano: number
+          congelado: boolean | null
+          edificio_id: string
+          fonte: string | null
+          id: number
+          indice: string
+          percentual_anterior: number | null
+          percentual_novo: number
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          ano: number
+          congelado?: boolean | null
+          edificio_id: string
+          fonte?: string | null
+          id?: number
+          indice: string
+          percentual_anterior?: number | null
+          percentual_novo: number
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          ano?: number
+          congelado?: boolean | null
+          edificio_id?: string
+          fonte?: string | null
+          id?: number
+          indice?: string
+          percentual_anterior?: number | null
+          percentual_novo?: number
+        }
+        Relationships: []
+      }
       loc_pagador_vinculo: {
         Row: {
           contrato_id: string | null
@@ -4786,6 +4868,24 @@ export type Database = {
           mes: string
           valor: number
         }[]
+      }
+      loc_orcamento_projetado: {
+        Args: { p_ano: number; p_edificio: string }
+        Returns: {
+          contrato_id: string
+          locatario: string
+          marca: string
+          mes_referencia: string
+          mes_vencimento: string
+          percentual: number
+          unidades: string
+          valor: number
+          valor_base: number
+        }[]
+      }
+      loc_orcamento_sugerir_premissas: {
+        Args: { p_ano: number; p_edificio: string }
+        Returns: undefined
       }
       loc_planejamento_caixa: {
         Args: { p_ano: number; p_edificio: string }

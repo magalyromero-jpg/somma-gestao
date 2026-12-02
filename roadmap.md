@@ -79,3 +79,8 @@
 - [x] Verificar as três telas de autenticação: logotipos escuros carregados, título Somma MFO e nenhum erro de página.
 - [ ] Personalizar os e-mails e o remetente: depende da configuração do domínio e do envio do modelo email_convite_somma.html.
 - [ ] Informar os registros DNS reais após a configuração do domínio.
+## Orçado 2027 com premissas fixas
+- [x] Premissas e projeção no banco; premissas 2027 sugeridas (em edição)
+- [x] Ano 2027 no Fluxo de Caixa com faixa de premissas, cores, histórico e Excel
+- [ ] PDF do Orçado 2027 com a faixa de premissas
+- [ ] Aguardando aprovação da Magaly para congelar o Orçado 2027

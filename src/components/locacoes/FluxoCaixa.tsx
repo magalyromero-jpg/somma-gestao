@@ -11,6 +11,7 @@ import { RealizadoEmAberto } from "@/components/locacoes/RealizadoEmAberto";
 import { EncargosAtraso } from "@/components/locacoes/EncargosAtraso";
 import { MESES, addMes, brl, dt, m2, mil, num2, pct, projetarContrato } from "@/lib/locacoes";
 import { PERIODOS_CAIXA, mesesPeriodoCaixa, valoresPeriodoCaixa } from "@/lib/periodosCaixa";
+import { Orcado2027 } from "@/components/locacoes/Orcado2027";
 import { compararReforecast, motivoReforecast, previstoPorMes } from "@/lib/reforecast";
 const inteiro = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
@@ -18,7 +19,18 @@ type Mes = { mes: string; key: string; i: number; orcado: number; realizado: num
 
 const HATCH = "zen-hatch";
 
-export function FluxoCaixa({ data, linhas, meses, ultimoMes }: { data: any; linhas: any[]; meses: Mes[]; ultimoMes: string }) {
+export function FluxoCaixa(props: { data: any; linhas: any[]; meses: Mes[]; ultimoMes: string }) {
+  const [anoSel, setAnoSel] = useState(String(props.data.ano));
+  const anos = [...new Set([String(props.data.ano), "2027"])].sort();
+  return <>
+    <div className="flex items-center gap-2"><span className="text-sm text-muted-foreground">Ano</span>
+      <Select value={anoSel} onValueChange={setAnoSel}><SelectTrigger className="h-8 w-28 text-xs" aria-label="Ano do fluxo de caixa"><SelectValue /></SelectTrigger><SelectContent>{anos.map((a) => <SelectItem key={a} value={a}>{a}</SelectItem>)}</SelectContent></Select>
+    </div>
+    {anoSel === String(props.data.ano) ? <FluxoCaixaAno {...props} /> : <Orcado2027 data={props.data} ano={Number(anoSel)} />}
+  </>;
+}
+
+function FluxoCaixaAno({ data, linhas, meses, ultimoMes }: { data: any; linhas: any[]; meses: Mes[]; ultimoMes: string }) {
   const ano = data.ano;
   const prevMes = (key: string) => (data.previsto ?? []).filter((o: any) => o.mes.startsWith(key)).reduce((s: number, o: any) => s + Number(o.valor ?? 0), 0);
   const chart = meses.map((m) => ({ mes: m.mes, orcado: m.orcado, realizado: m.fechado ? m.realizado : null, projetado: m.fechado ? null : prevMes(m.key) }));

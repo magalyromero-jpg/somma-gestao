@@ -344,3 +344,9 @@
 /* Boleto issuance uses continuous page scrolling and preserves literal month headings. */
 .portal-shell .boletos-tabela th, .portal-shell .boletos-alteracoes th { text-transform: none; letter-spacing: 0; }
 .portal-shell .boletos-tabela th, .portal-shell .boletos-tabela td { padding: 8px 10px; font-size: 12px; }
+
+/* Orçado por premissas: marca de cada célula do Detalhe por Unidade */
+.orc-firme { }
+.orc-degrau { background: #DCE9F7; color: #1D4F91; }
+.orc-indice { background: #FDECC8; color: #8A5A00; }
+.orc-mantem { background: #E5E7EB; color: #4B5563; }
