@@ -1,6 +1,6 @@
 # Correções contratuais — conferência de dezembro/2026
-- [ ] Executar migration solicitada para CS Trade, Cronos, Transit, Empório Figueira e Loja 02 com trava do Orçado; bloqueada por ausência de administrador em loc_acessos, aguardando autorização para usar Magaly.
-- [ ] Conferir previsão jan–jun/2027, eventos e degraus futuros; sem anexar PDFs ou executar os lembretes de 2028.
+- [x] Executar migration solicitada para CS Trade, Cronos, Transit, Empório Figueira e Loja 02 com Magaly autorizada; trava conferiu todos os valores do Orçado 2026 antes/depois, R$ 6.855.976,20.
+- [x] Conferir previsão jan–jun/2027 pela tela autenticada e 13 testes somente leitura; cinco degraus futuros confirmados, sem reajustes IPCA para Cronos em 10/2027 ou Loja 02 em 03/2027; PDFs e lembretes de 2028 não executados.
 
 # Contrato Superia — Sala 1602
 - [x] Cadastrar locatária, contrato ativo, vigência e observação sem alterar os contratos encerrados; Orçado 2026 permaneceu R$ 6.855.976,20.

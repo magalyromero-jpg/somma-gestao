@@ -323,6 +323,13 @@
       "when": 1796221450850,
       "tag": "0045_agenda_sem_duplicidade_selo_fim_mes",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796230598430,
+      "tag": "0046_correcoes_contratos_conferencia_dezembro_2026",
+      "breakpoints": true
     }
   ]
 }
